@@ -206,7 +206,7 @@ function getGoogleAccessToken(clientId) {
     const tokenClient = google.accounts.oauth2.initTokenClient({
       client_id: clientId,
       scope: _scope,
-      prompt: 'consent',
+      //prompt: 'consent',
       callback: (response) => {
         if (response.error) {
           reject(new Error(`Google OAuth error: ${response.error}`));
