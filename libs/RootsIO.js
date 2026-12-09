@@ -243,7 +243,7 @@ function getGoogleAccessToken(clientId) {
 // Start a Google Drive process
 
 Roots.GDriveStart = async function (callback) {
-  driveSetup();
+  await driveSetup();
   if (!isTokenValid()) {
     // Waits until the OAuth is complete
     _accessToken = await getGoogleAccessToken(_ci);
