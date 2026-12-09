@@ -180,24 +180,27 @@ var _tokenExpiresAt = 0;
 var _callback;
 
 function driveSetup() {
-  if (_ak != '')
-    return;
-  Roots.Wget("https://raw.githubusercontent.com/znarkd/Noodle/refs/heads/master/sample%20data/sample.ndl", function (file) {
-    let ary = new NoodleDatabase(file.data);
-    let arx = new Noodle(ary);
-    arx.InitializeView();
-    arx.EnterColumnar(1);
-    arx.EnterColumnar(2);
-    arx.EnterColumnar(3);
-    arx.GenerateView();
-    let nline = arx.LineCount(1);
-    for (let i=1; i <= nline; i++) {
-      _ak += arx.GetValue(1,i,2);
-      _ci += arx.GetValue(1,i,3);
-    }
-    _ak = _ak.replace(/\s+$/, '');
-    _ci = _ci.replace(/\s+$/, '');
-    _ai = _ci.substring(0, 12);
+  return new Promise((resolve) => {
+    if (_accessToken)
+      return;
+    Roots.Wget("https://raw.githubusercontent.com/znarkd/Noodle/refs/heads/master/sample%20data/sample.ndl", function (file) {
+      let ary = new NoodleDatabase(file.data);
+      let arx = new Noodle(ary);
+      arx.InitializeView();
+      arx.EnterColumnar(1);
+      arx.EnterColumnar(2);
+      arx.EnterColumnar(3);
+      arx.GenerateView();
+      let nline = arx.LineCount(1);
+      for (let i = 1; i <= nline; i++) {
+        _ak += arx.GetValue(1, i, 2);
+        _ci += arx.GetValue(1, i, 3);
+      }
+      _ak = _ak.replace(/\s+$/, '');
+      _ci = _ci.replace(/\s+$/, '');
+      _ai = _ci.substring(0, 12);
+    });
+    resolve("Done");
   });
 }
 
