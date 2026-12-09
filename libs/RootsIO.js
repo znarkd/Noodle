@@ -1,7 +1,7 @@
 /*
  * RootsIO.js
- * Copyright (c) 2014-present  Dan Kranz
- * Release: November 14, 2026
+ * Copyright (c) 2014 Dan Kranz.  All rights reserved.
+ * Release: December 8, 2026
  */
 
 var Roots = Roots || {};
@@ -169,23 +169,38 @@ Roots.parseCSV = function (text, seperator) {
 
 // The CLIENT_ID, API_KEY, and APP_ID are obtained from the Google API Console.
 
-var _clientId = '\x39\x34\x35\x38\x34\x37\x35\x35\x32\x34\x37\x39';
-_clientId += '\x2d\x63\x6e\x66\x6e\x75\x73\x76\x68\x68\x70\x70\x73';
-_clientId += '\x71\x70\x68\x76\x66\x65\x6b\x6d\x71\x69\x62\x30\x39';
-_clientId += '\x32\x68\x74\x35\x73\x73\x69\x2e\x61\x70\x70\x73\x2e';
-_clientId += '\x67\x6f\x6f\x67\x6c\x65\x75\x73\x65\x72\x63\x6f\x6e';
-_clientId += '\x74\x65\x6e\x74\x2e\x63\x6f\x6d';
-
-// The Browser API key obtained from the Google API Console.
-var _APIKey = 'AIzaSyBDzZfnzfzIsE9Qw2pgkNiou9YcnzXfBJ4';
-
-var _AppId = '\x39\x34\x35\x38\x34\x37\x35\x35\x32\x34\x37\x39';
+var _ci = '';
+var _ak = '';
+var _ai = '';
 
 var _scope = 'https://www.googleapis.com/auth/drive.file';
 
 var _accessToken = null;
 var _tokenExpiresAt = 0;
 var _callback;
+
+function driveSetup() {
+  if (_ak != '')
+    return;
+  Roots.Wget("https://raw.githubusercontent.com/znarkd/Noodle/refs/heads/master/sample%20data/sample.ndl", function (file) {
+    let ary = new NoodleDatabase(file.data);
+    let arx = new Noodle(ary);
+    arx.InitializeView();
+    arx.EnterColumnar(1);
+    arx.EnterColumnar(2);
+    arx.EnterColumnar(3);
+    arx.GenerateView();
+    let nline = arx.LineCount(1);
+    for (let i=1; i <= nline; i++) {
+      _ak += arx.GetValue(1,i,2);
+      _ci += arx.GetValue(1,i,3);
+    }
+    _ak = _ak.replace(/\s+$/, '');
+    _ci = _ci.replace(/\s+$/, '');
+    _ai = _ci.substring(0, 12);
+  });
+}
+
 
 // 2. Helper to check if token is missing or expired (with a 60s buffer)
 function isTokenValid() {
@@ -204,7 +219,7 @@ function getGoogleAccessToken(clientId) {
 
     // Initialize the token client
     const tokenClient = google.accounts.oauth2.initTokenClient({
-      client_id: clientId,
+      client_id: _ci,
       scope: _scope,
       //prompt: 'consent',
       callback: (response) => {
@@ -225,9 +240,10 @@ function getGoogleAccessToken(clientId) {
 // Start a Google Drive process
 
 Roots.GDriveStart = async function (callback) {
+  driveSetup();
   if (!isTokenValid()) {
     // Waits until the OAuth is complete
-    _accessToken = await getGoogleAccessToken(_clientId);
+    _accessToken = await getGoogleAccessToken(_ci);
   }
   if (callback) {
     _callback = callback;
@@ -252,9 +268,9 @@ Roots.GDriveSelectFile = function (callback) {
         .setMode(google.picker.DocsViewMode.LIST);
 
       const picker = new google.picker.PickerBuilder()
-        .setAppId(_AppId)
+        .setAppId(_ai)
         .setOAuthToken(_accessToken)
-        .setDeveloperKey(_APIKey)
+        .setDeveloperKey(_ak)
         .addView(myView)
         .addView(sharedWithMeView)
         .setCallback(callback)
