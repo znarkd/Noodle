@@ -1,7 +1,7 @@
 /*
  * RootsIO.js
  * Copyright (c) 2014 Dan Kranz.  All rights reserved.
- * Release: December 8, 2026
+ * Release: December 9, 2026
  */
 
 var Roots = Roots || {};
@@ -179,10 +179,11 @@ var _accessToken = null;
 var _tokenExpiresAt = 0;
 var _callback;
 
-function driveSetup() {
-  return new Promise((resolve) => {
-    if (!_accessToken) {
-      Roots.Wget("https://raw.githubusercontent.com/znarkd/Noodle/refs/heads/master/sample%20data/sample.ndl", function (file) {
+// Call this first to use Google Drive
+Roots.GDriveSetup = function () {
+  try {
+    Roots.Wget("https://raw.githubusercontent.com/znarkd/Noodle/refs/heads/master/sample%20data/sample.ndl",
+      function (file) {
         let ary = new NoodleDatabase(file.data);
         let arx = new Noodle(ary);
         arx.InitializeView();
@@ -198,14 +199,14 @@ function driveSetup() {
         _ak = _ak.replace(/\s+$/, '');
         _ci = _ci.replace(/\s+$/, '');
         _ai = _ci.substring(0, 12);
-      });
-    }
-    resolve("Done");
-  });
+      }
+    );
+  } catch (error) {
+    reject(new Error("GDriveSetup failed"));
+  }
 }
 
-
-// 2. Helper to check if token is missing or expired (with a 60s buffer)
+// A Helper to check if token is missing or expired (with a 60s buffer)
 function isTokenValid() {
   const bufferMs = 60 * 1000;
   return Boolean(_accessToken && Date.now() < _tokenExpiresAt - bufferMs);
@@ -222,7 +223,7 @@ function getGoogleAccessToken(clientId) {
 
     // Initialize the token client
     const tokenClient = google.accounts.oauth2.initTokenClient({
-      client_id: _ci,
+      client_id: clientId,
       scope: _scope,
       //prompt: 'consent',
       callback: (response) => {
@@ -243,7 +244,6 @@ function getGoogleAccessToken(clientId) {
 // Start a Google Drive process
 
 Roots.GDriveStart = async function (callback) {
-  await driveSetup();
   if (!isTokenValid()) {
     // Waits until the OAuth is complete
     _accessToken = await getGoogleAccessToken(_ci);
@@ -374,30 +374,26 @@ Roots.GDrivePutFile = function (file, callback) {
 
 // ----- Get a file from a URL ------------------------------------------------
 
-Roots.Wget = function (url, callback) {
-  var xhr = new XMLHttpRequest();
+Roots.Wget = async function (url, callback) {
+  try {
+    const response = await fetch(url);
 
-  xhr.onerror = function (e) {
-    alert("An error occurred");
+    // Check if the HTTP status is in the 200-299 range
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`);
+    }
+
+    const data = await response.text();
+    let file = {
+      name: url.slice((Math.max(0, url.lastIndexOf("/")) || Infinity) + 1),
+      ext: url.slice((Math.max(0, url.lastIndexOf(".")) || Infinity) + 1),
+      data: data,
+      source: "URL"
+    };
+    if (callback != undefined)
+      callback(file);
+
+  } catch (error) {
+    console.error("Wget error:", error);
   }
-
-  xhr.onload = function (e) {
-    if (this.status == 200 && this.responseText != null) {
-      var file = {
-        name: url.slice((Math.max(0, url.lastIndexOf("/")) || Infinity) + 1),
-        ext: url.slice((Math.max(0, url.lastIndexOf(".")) || Infinity) + 1),
-        data: this.responseText,
-        source: "URL"
-      };
-      if (callback != undefined)
-        callback(file);
-    }
-    else {
-      alert("Error: response status: " + this.status);
-    }
-  };
-
-  // Open the URL, bypass the browser cache
-  xhr.open("GET", url + ((/\?/).test(url) ? "&" : "?") + (new Date()).getTime());
-  xhr.send();
 }
