@@ -271,59 +271,96 @@ Roots.GDriveSelectFile = function (callback) {
 
 // Get a file from Google Drive
 
-Roots.GDriveGetFile = function (file, callback) {
-  var url = 'https://www.googleapis.com/drive/v3/files/' + file.id + '?alt=media';
+Roots.GDriveGetFile = async function (file, callback) {
+  const url = `https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`;
 
-  var xhr = new XMLHttpRequest();
-  xhr.onload = function (e) {
-    if (this.status == 200 && this.responseText != null) {
-      var gfile = {
-        name: file.name,
-        ext: file.name.slice((Math.max(0, file.name.lastIndexOf(".")) || Infinity) + 1),
-        id: file.id,
-        parentId: file.parentId,
-        data: this.responseText,
-        source: "GDrive"
-      };
-      if (callback != undefined)
-        callback(gfile);
+  try {
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${_accessToken}`
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
     }
-  };
-  xhr.open('GET', url);
-  xhr.setRequestHeader('Authorization', 'Bearer ' + _accessToken);
-  xhr.send();
-}
+
+    const data = await response.text();
+
+    const gfile = {
+      name: file.name,
+      ext: file.name.slice((Math.max(0, file.name.lastIndexOf(".")) || Infinity) + 1),
+      id: file.id,
+      parentId: file.parentId,
+      data,
+      source: "GDrive"
+    };
+    if (callback) {
+      callback(gfile);
+    }
+
+  } catch (error) {
+    console.error("Failed to retrieve Google Drive file:", error);
+    throw error;
+  }
+};
 
 // Write a file to Google Drive
-// https://tanaikech.github.io/2018/08/13/upload-files-to-google-drive-using-javascript/
 
-Roots.GDrivePutFile = function (file, callback) {
-  var method = "POST", metadata, form;
-  var gfile = new Blob([file.data], { type: 'application/json' });
-  var url = "https://www.googleapis.com/upload/drive/v3/files";
+Roots.GDrivePutFile = async function (file, callback) {
+  let method = "POST";
 
-  if (file.id != undefined) {
-    url += "/" + file.id;
+  const gfile = new Blob([file.data], {
+    type: "application/json"
+  });
+
+  let url = "https://www.googleapis.com/upload/drive/v3/files";
+
+  if (file.id) {
+    url += `/${file.id}`;
     method = "PATCH";
   }
 
   url += "?uploadType=multipart&fields=id,name,mimeType,parents,fileExtension,headRevisionId";
-  metadata = {
-    'name': file.name,
-    'mimeType': 'application/json'
-  };
-  form = new FormData();
-  form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
-  form.append('file', gfile);
 
-  var xhr = new XMLHttpRequest();
-  xhr.open(method, url);
-  xhr.setRequestHeader('Authorization', 'Bearer ' + _accessToken);
-  xhr.responseType = 'json';
-  xhr.onload = function () {
-    callback(xhr.response);
-  };
-  xhr.send(form);
+  const form = new FormData();
+
+  form.append(
+    "metadata",
+    new Blob(
+      [JSON.stringify({
+        name: file.name,
+        mimeType: "application/json"
+      })],
+      { type: "application/json" }
+    )
+  );
+
+  form.append("file", gfile);
+
+  try {
+    const response = await fetch(url, {
+      method,
+      headers: {
+        Authorization: `Bearer ${_accessToken}`
+      },
+      body: form
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const result = await response.json();
+
+    if (callback) {
+      callback(result);
+    }
+
+  } catch (error) {
+    console.error("Google Drive upload failed:", error);
+    throw error;
+  }
 }
 
 // ----- Get a file from a URL ------------------------------------------------
