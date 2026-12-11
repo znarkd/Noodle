@@ -1,7 +1,7 @@
 /*
  * RootsIO.js
  * Copyright (c) 2014 Dan Kranz.  All rights reserved.
- * Release: December 10, 2026
+ * Release: December 11, 2026
  */
 
 var Roots = Roots || {};
@@ -237,6 +237,8 @@ Roots.GDriveStart = async function (callback) {
   }
 }
 
+// Google Picker - select a file
+
 Roots.GDriveSelectFile = function (callback) {
   gapi.load('picker', function () {
     if (_accessToken) {
@@ -265,37 +267,6 @@ Roots.GDriveSelectFile = function (callback) {
       picker.setVisible(true);
     }
   });
-}
-
-// Get a list of files from Google Drive
-
-Roots.GDriveList = function (callback, parentId) {
-  var url = 'https://www.googleapis.com/drive/v3/files?';
-  url += "fields=files(id,name,mimeType,parents,fileExtension,headRevisionId)&q=";
-  if (parentId === undefined)
-    url += "\"root\" in parents and trashed=false";
-  else {
-    url += parentId;
-    url += " in parents and trashed=false";
-  }
-  url += " and mimeType != 'application/vnd.google-apps.document'";
-  url += " and mimeType != 'application/vnd.google-apps.spreadsheet'";
-  url += " and (mimeType = 'application/vnd.google-apps.folder'";
-  url += " or fileExtension = 'ndl'";
-  url += " or fileExtension = 'csv'";
-  url += " or fileExtension = 'json')";
-  url += "&pageSize=1000";
-
-  var xhr = new XMLHttpRequest();
-  xhr.onload = function () {
-    if (this.status == 200 && this.responseText != null) {
-      if (callback != undefined)
-        callback(this.responseText);
-    }
-  };
-  xhr.open('GET', url);
-  xhr.setRequestHeader('Authorization', 'Bearer ' + _accessToken);
-  xhr.send();
 }
 
 // Get a file from Google Drive
