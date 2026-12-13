@@ -108,4 +108,4 @@ View and revise your own data by selecting either "Open" or "External Link."
 ### License
 Copyright © [Dan Kranz](https://github.com/znarkd?tab=repositories).  All rights reserved.
 
-Licensed under the [MIT](https://github.com/znarkd/Noodle/tree/master?tab=MIT-1-ov-file) License.
+Licensed under the [MIT](https://github.com/znarkd/Noodle/blob/master/LICENSE) License.
