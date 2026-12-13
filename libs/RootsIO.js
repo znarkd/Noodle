@@ -1,7 +1,7 @@
 /*
  * RootsIO.js
  * Copyright (c) 2014 Dan Kranz.  All rights reserved.
- * Release: December 11, 2026
+ * Release: December 13, 2026
  */
 
 var Roots = Roots || {};
@@ -169,22 +169,11 @@ Roots.parseCSV = function (text, seperator) {
 
 // The CLIENT_ID, API_KEY, and APP_ID are obtained from the Google API Console.
 
-var _clientId = '\x39\x34\x35\x38\x34\x37\x35\x35\x32\x34\x37\x39';
-_clientId += '\x2d\x63\x6e\x66\x6e\x75\x73\x76\x68\x68\x70\x70\x73';
-_clientId += '\x71\x70\x68\x76\x66\x65\x6b\x6d\x71\x69\x62\x30\x39';
-_clientId += '\x32\x68\x74\x35\x73\x73\x69\x2e\x61\x70\x70\x73\x2e';
-_clientId += '\x67\x6f\x6f\x67\x6c\x65\x75\x73\x65\x72\x63\x6f\x6e';
-_clientId += '\x74\x65\x6e\x74\x2e\x63\x6f\x6d';
-
-var _APIKey = '\x41\x49\x7a\x61\x53\x79\x43\x2d\x72\x42\x30';
-_APIKey += '\x33\x36\x49\x5f\x4a\x56\x5a\x78\x4a\x41\x79\x79';
-_APIKey += '\x4c\x6f\x6a\x34\x30\x78\x58\x4e\x64\x68\x73\x68';
-_APIKey += '\x35\x67\x47\x55';
-
-var _AppId = '\x39\x34\x35\x38\x34\x37\x35\x35\x32\x34\x37\x39';
+var _clientId;
+var _APIKey;
+var _AppId;
 
 var _scope = 'https://www.googleapis.com/auth/drive.file';
-
 var _accessToken = null;
 var _tokenExpiresAt = 0;
 var _callback;
@@ -226,7 +215,11 @@ function getGoogleAccessToken(clientId) {
 
 // Start a Google Drive process
 
-Roots.GDriveStart = async function (callback) {
+Roots.GDriveStart = async function (clientId, KeyKey, AppId, callback) {
+  _clientId = clientId;
+  _APIKey = KeyKey;
+  _AppId = AppId;
+
   if (!isTokenValid()) {
     // Waits until the OAuth is complete
     _accessToken = await getGoogleAccessToken(_clientId);

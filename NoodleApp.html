@@ -9,7 +9,7 @@
   <meta name="description" content="Noodle database editor">
   <meta name="keywords" content="ARMR, Noodle, data, database">
   <meta name="author" content="Dan Kranz">
-  <meta name="version" content="December 10, 2026">
+  <meta name="version" content="December 13, 2026">
   <link rel="icon" type="image/png" href="favicon.ico">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="apple-touch-icon-precomposed" href="/apple-touch-icon-precomposed.png">
@@ -710,7 +710,6 @@
             <input type="checkbox" id="field-date" value="date" /> Date<br>
             <input type="checkbox" id="field-summary" value="summary" /> Summary<br>
             <input type="checkbox" id="field-protected" value="protected" /> Protected<br>
-            <input type="checkbox" id="field-hyperlink" value="hyperlink" /> Hyperlink
             <p>
               Display Width:
               <br>
@@ -837,7 +836,6 @@
     var ATTR_DATE = 2;
     var ATTR_SUMMARY = 4;
     var ATTR_PROTECTED = 8;
-    var ATTR_HYPERLINK = 0x10;
 
     // Data view - initialized in showEditScreen()
     var view = {};
@@ -858,6 +856,22 @@
       return keyValue + "," + parms.rowIndex + "," + parms.columnIndex;
     }
     var lineCount = 0;
+
+    // For Google Picker and Google Drive
+
+    var clientId = '\x39\x34\x35\x38\x34\x37\x35\x35\x32\x34\x37\x39';
+    clientId += '\x2d\x63\x6e\x66\x6e\x75\x73\x76\x68\x68\x70\x70\x73';
+    clientId += '\x71\x70\x68\x76\x66\x65\x6b\x6d\x71\x69\x62\x30\x39';
+    clientId += '\x32\x68\x74\x35\x73\x73\x69\x2e\x61\x70\x70\x73\x2e';
+    clientId += '\x67\x6f\x6f\x67\x6c\x65\x75\x73\x65\x72\x63\x6f\x6e';
+    clientId += '\x74\x65\x6e\x74\x2e\x63\x6f\x6d';
+
+    var KeyKey = '\x41\x49\x7a\x61\x53\x79\x43\x2d\x72\x42\x30';
+    KeyKey += '\x33\x36\x49\x5f\x4a\x56\x5a\x78\x4a\x41\x79\x79';
+    KeyKey += '\x4c\x6f\x6a\x34\x30\x78\x58\x4e\x64\x68\x73\x68';
+    KeyKey += '\x35\x67\x47\x55';
+
+    var AppId = '\x39\x34\x35\x38\x34\x37\x35\x35\x32\x34\x37\x39';
 
     // Set up app events
 
@@ -889,7 +903,6 @@
       document.getElementById("field-date").addEventListener("change", fieldAttributeChange);
       document.getElementById("field-summary").addEventListener("change", fieldAttributeChange);
       document.getElementById("field-protected").addEventListener("change", fieldAttributeChange);
-      document.getElementById("field-hyperlink").addEventListener("change", fieldAttributeChange);
       document.getElementById("moveup").addEventListener("click", moveFieldUp);
       document.getElementById("movedown").addEventListener("click", moveFieldDown);
       document.getElementById("savescreenchange").addEventListener("click", SaveScreen);
@@ -1365,7 +1378,6 @@
       document.getElementById("field-date").checked = false;
       document.getElementById("field-summary").checked = false;
       document.getElementById("field-protected").checked = false;
-      document.getElementById("field-hyperlink").checked = false;
       document.getElementById("field-width").value = "";
     }
 
@@ -1374,7 +1386,6 @@
       document.getElementById("field-date").disabled = !setting;
       document.getElementById("field-summary").disabled = !setting;
       document.getElementById("field-protected").disabled = !setting;
-      document.getElementById("field-hyperlink").disabled = !setting;
       document.getElementById("field-width").disabled = !setting;
     }
 
@@ -1389,8 +1400,6 @@
         document.getElementById("field-summary").checked = obj.summary;
       if (obj.protected != undefined)
         document.getElementById("field-protected").checked = obj.protected;
-      if (obj.hyperlink != undefined)
-        document.getElementById("field-hyperlink").checked = obj.hyperlink;
     }
 
     var ScreenNameChange = function (event) {
@@ -1504,7 +1513,7 @@
     // Read a file from Google Drive
 
     var gdrive = function () {
-      Roots.GDriveStart(function () {
+      Roots.GDriveStart(clientId, KeyKey, AppId, function () {
         Roots.GDriveSelectFile(function (data) {
           if (data.action == google.picker.Action.PICKED) {
             currentFile = data.docs[0];
@@ -1632,7 +1641,7 @@
         else
           currentFile.data = db1.stringify();
 
-        Roots.GDriveStart(function () {
+        Roots.GDriveStart(clientId, KeyKey, AppId, function () {
           Roots.GDrivePutFile(currentFile, function (resp) {
             if (resp.error) {
               alert(resp.error.message);
@@ -1771,8 +1780,6 @@
           view.hAttribute[i] |= ATTR_SUMMARY;
         if (editScreen[currentScreen - 1].header[i].protected === true)
           view.hAttribute[i] |= ATTR_PROTECTED;
-        if (editScreen[currentScreen - 1].header[i].hyperlink === true)
-          view.hAttribute[i] |= ATTR_HYPERLINK;
       }
 
       // Extract columnar fields
@@ -1792,8 +1799,6 @@
           view.cAttribute[i] |= ATTR_SUMMARY;
         if (editScreen[currentScreen - 1].columns[i].protected === true)
           view.cAttribute[i] |= ATTR_PROTECTED;
-        if (editScreen[currentScreen - 1].columns[i].hyperlink === true)
-          view.cAttribute[i] |= ATTR_HYPERLINK;
       }
 
       return true;
