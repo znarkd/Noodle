@@ -1,6 +1,6 @@
 /*
  * Roots.js
- * Copyright (c) 2014-present  Dan Kranz
+ * Copyright (c) 2014 Dan Kranz.  All rights reserved.
  * Release: December 22, 2022
  */
 
