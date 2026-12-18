@@ -1,7 +1,7 @@
 /*
  * RootsIO.js
  * Copyright (c) 2014 Dan Kranz.  All rights reserved.
- * Release: December 13, 2026
+ * Release: December 18, 2026
  */
 
 var Roots = Roots || {};
@@ -239,13 +239,13 @@ Roots.GDriveSelectFile = function (callback) {
         .setIncludeFolders(true)
         .setSelectFolderEnabled(true)
         .setMode(google.picker.DocsViewMode.LIST)
-        .setMimeTypes("text/csv,text/tab-separated-values,text/plain,application/json")
+        .setMimeTypes("text/csv,text/tab-separated-values,text/plain,application/json,application/octet-stream")
         .setParent("root");
       const sharedWithMeView = new google.picker.DocsView(google.picker.ViewId.DOCS)
         .setOwnedByMe(false)
         .setIncludeFolders(true)
         .setSelectFolderEnabled(true)
-        .setMimeTypes("text/csv,text/tab-separated-values,text/plain,application/json")
+        .setMimeTypes("text/csv,text/tab-separated-values,text/plain,application/json,application/octet-stream")
         .setMode(google.picker.DocsViewMode.LIST);
 
       const picker = new google.picker.PickerBuilder()
